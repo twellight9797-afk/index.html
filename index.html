@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deli Tracker Pro v7</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border: 1px solid #334155;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(45deg, #38bdf8, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Dashboard */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stats-card {
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stats-card.full-width {
+            grid-column: span 2;
+            background: linear-gradient(135deg, #ec4899, #d946ef);
+        }
+
+        .card-blue { background: linear-gradient(135deg, #0284c7, #0369a1); }
+        .card-green { background: linear-gradient(135deg, #059669, #047857); }
+
+        .stats-card .count {
+            font-size: 20px;
+            font-weight: 800;
+            margin-top: 5px;
+        }
+
+        /* သီးသန့် ကဏ္ဍများ */
+        .section-box {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 15px;
+            border-radius: 14px;
+            border: 1px solid #334155;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #475569;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            background: #0f172a;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .btn-deli { background: #34d399; color: #0f172a; }
+        .btn-fuel { background: #ef4444; color: white; }
+        .btn-repair { background: #f97316; color: white; }
+        
+        .btn-view { 
+            background: #6366f1; 
+            color: white; 
+            font-size: 15px; 
+            padding: 14px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Modal Popup */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0; top: 0; width: 100%; height: 100%; 
+            background-color: rgba(15, 23, 42, 0.9); 
+        }
+
+        .modal-content {
+            background-color: #1e293b;
+            margin: 10% auto; 
+            padding: 15px;
+            border: 1px solid #475569;
+            width: 95%;
+            max-width: 440px;
+            border-radius: 16px;
+        }
+
+        .table-container {
+            background: #0f172a;
+            border-radius: 10px;
+            overflow-x: auto;
+            max-height: 300px;
+        }
+
+        table {
+            width: 100%; border-collapse: collapse; font-size: 11px; min-width: 400px;
+        }
+
+        th, td { padding: 10px 5px; text-align: left; border-bottom: 1px solid #1e293b; }
+        th { background: #1e293b; color: #94a3b8; position: sticky; top: 0; }
+
+        .badge { padding: 2px 5px; border-radius: 4px; font-size: 10px; font-weight: bold; }
+        .bg-deli { background: rgba(52, 211, 153, 0.2); color: #34d399; }
+        .bg-fuel { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        .bg-repair { background: rgba(249, 115, 22, 0.2); color: #f97316; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h1>DELI TRACKER PRO</h1>
+        <p>လားရှိုးမြို့တွင်း နေ့စဉ် စာရင်းကိုင်စနစ်</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stats-card full-width">
+            <div style="font-size:11px; color:#f1f5f9;">💰 ယနေ့ အသားတင်အမြတ်စစ်စစ် (NET PROFIT)</div>
+            <div class="count" id="netProfit">0 ကျပ်</div>
+        </div>
+        <div class="stats-card card-blue">
+            <div style="font-size:11px; color:#f1f5f9;">စုစုပေါင်း အခေါက်ရေ</div>
+            <div class="count" id="totalTrips">0 ခေါက်</div>
+        </div>
+        <div class="stats-card card-green">
+            <div style="font-size:11px; color:#f1f5f9;">ကိုယ့်ဝေစု (၆၀%)</div>
+            <div class="count" id="myShare">0 ကျပ်</div>
+        </div>
+    </div>
+
+    <button class="btn btn-view" onclick="openModal()">📜 မှတ်တမ်းဇယား အားလုံးကြည့်ရန်</button>
+
+    <div class="form-group">
+        <label style="font-weight: bold; color: #38bdf8;">📅 ရက်စွဲရွေးရန်</label>
+        <input type="date" id="global_date">
+    </div>
+
+    <div class="section-box">
+        <div class="section-title" style="color: #34d399;">➕ ၁။ Deli အခေါက်ရေ မှတ်ရန်</div>
+        <div class="form-group">
+            <label>သွားခဲ့သည့် နေရာ / ရပ်ကွက်</label>
+            <input type="text" id="deli_location" placeholder="ဥပမာ - ရပ်ကွက် (၅)">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>အခေါက်ရေ</label>
+                <input type="number" id="deli_trips" value="1" min="1">
+            </div>
+            <div class="form-group">
+                <label>Deli ခ စုစုပေါင်း (ကျပ်)</label>
+                <input type="number" id="deli_amount" placeholder="ဥပမာ - 3000">
+            </div>
+        </div>
+        <button class="btn btn-deli" onclick="saveDeli()">💾 Deli စာရင်းသွင်းမယ်</button>
+    </div>
+
+    <div class="section-box">
+        <div class="section-title" style="color: #ef4444;">⛽ ၂။ ဆီဖိုးစရိတ် မှတ်ရန်</div>
+        <div class="form-group">
+            <label>ဆီဖိုး ကျသင့်ငွေ (ကျပ်)</label>
+            <input type="number" id="fuel_amount" placeholder="ဥပမာ - 5000">
+        </div>
+        <button class="btn btn-fuel" onclick="saveFuel()">💾 ဆီဖိုးစာရင်းသွင်းမယ်</button>
+    </div>
+
+    <div class="section-box">
+        <div class="section-title" style="color: #f97316;">🛠️ ၃။ ဆိုင်ကယ်ပြင်စရိတ် မှတ်ရန်</div>
+        <div class="form-group">
+            <label>ပြင်စရိတ် / လဲစရိတ် (ကျပ်)</label>
+            <input type="number" id="repair_amount" placeholder="ဥပမာ - 2000">
+        </div>
+        <div class="form-group">
+            <label>မှတ်ချက်</label>
+            <input type="text" id="repair_note" placeholder="ဥပမာ - ဘီးဖာခ၊ ဝိုင်လဲခ">
+        </div>
+        <button class="btn btn-repair" onclick="saveRepair()">💾 ပြင်စရိတ်စာရင်းသွင်းမယ်</button>
+    </div>
+
+</div>
+
+<div id="recordsModal" class="modal">
+    <div class="modal-content">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h2 style="font-size:16px; color:#38bdf8;">စာရင်းမှတ်တမ်းအားလုံး</h2>
+            <span style="font-size:24px; cursor:pointer;" onclick="closeModal()">&times;</span>
+        </div>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ရက်စွဲ</th>
+                        <th>အမျိုးအစား</th>
+                        <th>နေရာ/အသေးစိတ်</th>
+                        <th style="text-align:right;">ပမာဏ (ကျပ်)</th>
+                        <th style="text-align:center;">ဖျက်</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsTableBody"></tbody>
+            </table>
+            <div id="noDataMessage" style="padding:20px; text-align:center; color:#64748b;">မှတ်တမ်းများ မရှိသေးပါ။</div>
+        </div>
+
+        <div style="margin-top:15px; display:flex; gap:10px;">
+            <button class="btn" style="background:#475569; color:white; margin:0;" onclick="exportToCSV()">📥 Excel ထုတ်</button>
+            <button class="btn" style="background:#dc2626; color:white; margin:0;" onclick="clearAllData()">⚠️ အကုန်ဖျက်</button>
+            <button class="btn" style="background:#475569; color:white; margin:0;" onclick="closeModal()">ပိတ်</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('global_date').valueAsDate = new Date();
+
+    window.onload = function() {
+        updateDashboard();
+    };
+
+    function openModal() {
+        document.getElementById('recordsModal').style.display = "block";
+        displayRecordsTable();
+    }
+    function closeModal() {
+        document.getElementById('recordsModal').style.display = "none";
+    }
+
+    // ၁။ Deli သိမ်းခြင်း
+    function saveDeli() {
+        const date = document.getElementById('global_date').value;
+        const location = document.getElementById('deli_location').value.trim();
+        const trips = parseInt(document.getElementById('deli_trips').value) || 1;
+        const amount = parseInt(document.getElementById('deli_amount').value) || 0;
+
+        if (!location || amount <= 0) { alert('နေရာနဲ့ Deliခ ဖြည့်ပေးပါဦးဗျာ။'); return; }
+
+        let records = localStorage.getItem('proDeliRecordsV7') ? JSON.parse(localStorage.getItem('proDeliRecordsV7')) : [];
+        records.push({
+            id: Date.now(), date: date, type: 'deli', location: location, trips: trips, amount: amount, share: Math.round(amount * 0.6)
+        });
+        localStorage.setItem('proDeliRecordsV7', JSON.stringify(records));
+
+        document.getElementById('deli_location').value = '';
+        document.getElementById('deli_amount').value = '';
+        updateDashboard();
+        alert('Deli မှတ်တမ်း သွင်းပြီးပါပြီ။');
+    }
+
+    // ၂။ ဆီဖိုးသိမ်းခြင်း
+    function saveFuel() {
+        const date = document.getElementById('global_date').value;
+        const fuel_amount = parseInt(document.getElementById('fuel_amount').value) || 0;
+
+        if (fuel_amount <= 0) { alert('ဆီဖိုးပမာဏ ဖြည့်ပေးပါဦးဗျာ။'); return; }
+
+        let records = localStorage.getItem('proDeliRecordsV7') ? JSON.parse(localStorage.getItem('proDeliRecordsV7')) : [];
+        records.push({
+            id: Date.now(), date: date, type: 'fuel', location: '⛽ ဆီဖိုး', trips: 0, amount: fuel_amount, share: 0
+        });
+        localStorage.setItem('proDeliRecordsV7', JSON.stringify(records));
+
+        document.getElementById('fuel_amount').value = '';
+        updateDashboard();
+        alert('ဆီဖိုး မှတ်တမ်း သွင်းပြီးပါပြီ။');
+    }
+
+    // ၃။ ပြင်စရိတ်သိမ်းခြင်း
+    function saveRepair() {
+        const date = document.getElementById('global_date').value;
+        const repair_amount = parseInt(document.getElementById('repair_amount').value) || 0;
+        const repair_note = document.getElementById('repair_note').value.trim() || "ဆိုင်ကယ်ပြင်စရိတ်";
+
+        if (repair_amount <= 0) { alert('ပြင်စရိတ်ပမာဏ ဖြည့်ပေးပါဦးဗျာ။'); return; }
+
+        let records = localStorage.getItem('proDeliRecordsV7') ? JSON.parse(localStorage.getItem('proDeliRecordsV7')) : [];
+        records.push({
+            id: Date.now(), date: date, type: 'repair', location: '🛠️ ' + repair_note, trips: 0, amount: repair_amount, share: 0
+        });
+        localStorage.setItem('proDeliRecordsV7', JSON.stringify(records));
+
+        document.getElementById('repair_amount').value = '';
+        document.getElementById('repair_note').value = '';
+        updateDashboard();
+        alert('ပြင်စရိတ် မှတ်တမ်း သွင်းပြီးပါပြီ။');
+    }
+
+    function updateDashboard() {
+        let records = localStorage.getItem('proDeliRecordsV7') ? JSON.parse(localStorage.getItem('proDeliRecordsV7')) : [];
+        let totalTrips = 0, totalShare = 0, totalExpenses = 0;
+
+        records.forEach(rec => {
+            if (rec.type === 'deli') { totalTrips += rec.trips; totalShare += rec.share; }
+            else if (rec.type === 'fuel' || rec.type === 'repair') { totalExpenses += rec.amount; }
+        });
+
+        let netProfit = totalShare - totalExpenses;
+        document.getElementById('totalTrips').innerText = `${totalTrips} ခေါက်`;
+        document.getElementById('myShare').innerText = `${totalShare.toLocaleString()} ကျပ်`;
+        document.getElementById('netProfit').innerText = `${netProfit.toLocaleString()} ကျပ်`;
+    }
+
+    function displayRecordsTable() {
+        const tbody = document.getElementById('recordsTableBody');
+        const noData = document.getElementById('noDataMessage');
+        let records = localStorage.getItem('proDeliRecordsV7') ? JSON.parse(localStorage.getItem('proDeliRecordsV7')) : [];
+        
+        records.sort((a, b) => new Date(b.date) - new Date(a.date));
+        tbody.innerHTML = '';
+
+        if (records.length === 0) { noData.style.display = 'block'; return; }
+        noData.style.display = 'none';
+
+        records.forEach(rec => {
+            const formattedDate = new Date(rec.date).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'});
+            let badge = '', amtColor = '', amtPrefix = '', displayAmt = 0;
+
+            if(rec.type === 'deli') { badge = '<span class="badge bg-deli">Deli</span>'; amtColor = '#34d399'; amtPrefix = '+'; displayAmt = rec.share; }
+            else if(rec.type === 'fuel') { badge = '<span class="badge bg-fuel">ဆီဖိုး</span>'; amtColor = '#ef4444'; amtPrefix = '-'; displayAmt = rec.amount; }
+            else { badge = '<span class="badge bg-repair">ပြင်စရိတ်</span>'; amtColor = '#f97316'; amtPrefix = '-'; displayAmt = rec.amount; }
+
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${formattedDate}</td>
+                <td>${badge}</td>
+                <td>${rec.location} ${rec.trips > 0 ? '('+rec.trips+'ခေါက်)' : ''}</td>
+                <td style="text-align:right; font-weight:bold; color:${amtColor}">${amtPrefix}${displayAmt.toLocaleString()}</td>
+                <td style="text-align:center;"><button style="background:none; border:none; color:#ef4444; cursor:pointer;" onclick="deleteRecord(${rec.id})">❌</button></td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    function deleteRecord(id) {
+        if(confirm('ဖျက်မှာ သေချာလားဗျာ?')) {
+            let records = JSON.parse(localStorage.getItem('proDeliRecordsV7'));
+            records = records.filter(rec => rec.id !== id);
+            localStorage.setItem('proDeliRecordsV7', JSON.stringify(records));
+            updateDashboard(); displayRecordsTable();
+        }
+    }
+
+    function clearAllData() {
+        if(confirm('ဒေတာအားလုံး အပြီးဖျက်မှာလား?')) {
+            localStorage.removeItem('proDeliRecordsV7');
+            updateDashboard(); displayRecordsTable(); closeModal();
+        }
+    }
+
+    function exportToCSV() {
+        let records = localStorage.getItem('proDeliRecordsV7') ? JSON.parse(localStorage.getItem('proDeliRecordsV7')) : [];
+        if(records.length === 0) { alert('မှတ်တမ်းမရှိပါ။'); return; }
+        let csvContent = "\uFEFFDate,Type,Details,Trips,Amount\n";
+        records.forEach(rec => {
+            let amt = rec.type === 'deli' ? rec.share : rec.amount;
+            csvContent += `"${rec.date}","${rec.type.toUpperCase()}","${rec.location}","${rec.trips}","${amt}"\n`;
+        });
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.setAttribute("href", url);
+        link.setAttribute("download", `Deli_Report_v7.csv`);
+        document.body.appendChild(link); link.click(); document.body.removeChild(link);
+    }
+</script>
+
+</body>
+</html>
